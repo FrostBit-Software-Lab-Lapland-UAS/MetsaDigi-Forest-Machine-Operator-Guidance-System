@@ -1,0 +1,12 @@
+[submodule "metsakone/drivers/src/sbg_ros2_driver"]
+	path = metsakone/drivers/src/sbg_ros2_driver
+	url = git@github.com:Lapland-Robotics/sbg_ros2_driver.git
+	branch = metsaDigi
+[submodule "metsakone/drivers/src/ouster-ros"]
+	path = metsakone/drivers/src/ouster-ros
+	url = git@github.com:Lapland-Robotics/ouster-ros.git
+	branch = metsaDigi
+[submodule "metsakone/drivers/src/arena_camera_ros2"]
+	path = metsakone/drivers/src/arena_camera_ros2
+	url = git@github.com:Lapland-Robotics/arena_camera_ros2.git
+	branch = master

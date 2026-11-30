@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <joint name="sbg_ins" type="fixed">
+    <parent link="base_link" />
+    <child link="imu_link" />
+    <origin xyz="0.15 -0.05 3.9" rpy="0 0 0" />
+  </joint>
+  <link name="imu_link">
+  </link>
+
+
+</robot>

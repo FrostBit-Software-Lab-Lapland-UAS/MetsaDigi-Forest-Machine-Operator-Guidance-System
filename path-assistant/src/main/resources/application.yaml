@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: path-assistant
+  datasource:
+    url: jdbc:postgresql://localhost:5432/metsadigi
+    username: 
+    password: 
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    streams:
+      application-id: gnss-consumer-app
+      properties:
+        schema.registry.url: http://localhost:8081
+        specific.avro.reader: false
+
+server:
+  port: 8090
+
+kafka:
+  topics:
+    gnss-coordinate: metsadigi.public.gnss_coordinate
+  connect:
+    url: http://localhost:8083
+    connector-name: gnss-postgres-source
+    connector-config:
+      connector.class: io.debezium.connector.postgresql.PostgresConnector
+      database.hostname: host.docker.internal
+      database.port: 5432
+      database.user: 
+      database.password: 
+      database.dbname: metsadigi
+      database.server.name: metsadigi
+      table.include.list: public.gnss_coordinate
+      plugin.name: pgoutput
+      topic.prefix: metsadigi
+      transforms: extractKey
+      transforms.extractKey.type: org.apache.kafka.connect.transforms.ExtractField$Key
+      transforms.extractKey.field: id
+      key.converter: org.apache.kafka.connect.converters.LongConverter
+      value.converter: io.confluent.connect.avro.AvroConverter
+      value.converter.schema.registry.url: http://kafka-schema-registry:8081

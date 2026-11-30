@@ -1,0 +1,147 @@
+version: '3'
+
+services:
+
+  robot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: robot-ros2-image
+    container_name: robot-ros2-container
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/metsakone/cyclonedds-config.xml
+    volumes:
+      - ./cyclonedds-config.xml:/app/metsakone/cyclonedds-config.xml
+    stdin_open: true
+    tty: true
+    network_mode: "host"
+
+  # data_analyzer: forest density from LiDAR (tree_counter_node) and the
+  # nearest corridor left/right on the Even Realities G1 glasses (g1_hud_node).
+  # Bluetooth goes through the host's BlueZ over D-Bus, so the host needs a
+  # Bluetooth adapter and bluetoothd running (check: bluetoothctl list).
+  data_analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: robot-ros2-image
+    container_name: data-analyzer-container
+    command: ros2 launch data_analyzer data_analyzer.launch.py
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/metsakone/cyclonedds-config.xml
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./cyclonedds-config.xml:/app/metsakone/cyclonedds-config.xml
+      - /var/run/dbus:/var/run/dbus
+    privileged: true
+    stdin_open: true
+    tty: true
+    network_mode: "host"
+
+  # nav2:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   image: robot-nav2-image
+  #   container_name: robot-nav2-container
+  #   command: ros2 launch navigator navigator.launch.py
+  #   # command: echo "Autonomous Navigation container built, but not activated!"
+  #   network_mode: "host"
+
+  corridor-button-microros-udp:
+    build:
+      context: .
+      dockerfile: microros.Dockerfile
+    container_name: gnss-microros-udp-container
+    tty: true
+    privileged: true
+    ports:
+      - "8888:8888/udp"
+    command: udp4 --port 8888
+    network_mode: "host"
+
+  # corridor-button-microros-serial:
+  #   build:
+  #     context: .
+  #     dockerfile: microros.Dockerfile
+  #   container_name: microros-serial-container
+  #   tty: true
+  #   privileged: true
+  #   devices:
+  #     - /dev/ttyUSB0:/dev/ttyUSB0 
+  #   command: serial --dev /dev/ttyUSB0 # microros over serial
+  #   network_mode: "host"
+
+  ouster_lidar_driver:
+    image: "ouster-lidar:ros2-humble-cyclonedds"
+    container_name: ouster-driver-container
+    network_mode: "host"
+    environment:
+      # - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/metsakone/cyclonedds-config.xml
+    volumes:
+      - ./cyclonedds-config.xml:/app/metsakone/cyclonedds-config.xml
+    privileged: true
+    stdin_open: true
+    tty: true
+    command: sensor_hostname:=sensor-ip-address ouster_ns:=ouster viz:=false timestamp_mode:="TIME_FROM_ROS_TIME" azimuth_window_start:=90000 azimuth_window_end:=270000
+
+  sick_lidar:
+    build:
+      context: .
+      dockerfile: sickLidar.Dockerfile
+    image: sick-lidar:ros2-humble-cyclonedds
+    container_name: sick-driver-container
+    network_mode: "host"
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/metsakone/cyclonedds-config.xml
+    volumes:
+      - ./cyclonedds-config.xml:/app/metsakone/cyclonedds-config.xml
+    privileged: true
+    stdin_open: true
+    tty: true
+    command: ros2 launch sick_scan_xd sick_multiscan.launch.py hostname:=sensor-ip-address udp_receiver_ip:=computer-ip-address tf_publish_rate:=0
+
+  sbg-ros2:
+    image: sbg-driver-image
+    container_name: sbg-driver-container
+    devices:
+      - /dev:/dev
+    stdin_open: true
+    tty: true
+    privileged: true
+    network_mode: "host"
+    command: ros2 launch sbg_driver sbg_device_launch.py
+    group_add:
+      - dialout
+
+  lucid_vision_1:
+    image: lucid-vision-driver-image
+    container_name: lucid-vision-driver-container1
+    network_mode: host
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/Metsakone/cyclonedds-config.xml
+    volumes:
+      - ./cyclonedds-config.xml:/app/Metsakone/cyclonedds-config.xml
+    privileged: true
+    stdin_open: true
+    tty: true
+    command: ros2 run arena_camera_node start --ros-args -r __node:=arena_camera_node_1 -r __ns:=/camera_1 -p pixelformat:=rgb8 -p gain:=10.0 -p serial:=123456789 
+
+  lucid_vision_2:
+    image: lucid-vision-driver-image
+    container_name: lucid-vision-driver-container2
+    network_mode: host
+    environment:
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - CYCLONEDDS_URI=file:///app/Metsakone/cyclonedds-config.xml
+    volumes:
+      - ./cyclonedds-config.xml:/app/Metsakone/cyclonedds-config.xml
+    privileged: true
+    stdin_open: true
+    tty: true
+    command: ros2 run arena_camera_node start --ros-args -r __node:=arena_camera_node_2 -r __ns:=/camera_2 -p pixelformat:=rgb8 -p gain:=10.0 -p serial:=123456789

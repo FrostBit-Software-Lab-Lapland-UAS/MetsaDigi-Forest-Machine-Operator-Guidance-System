@@ -1,0 +1,17 @@
+[Unit]
+Description=path assistant services for metsakone
+After=multi-user.target
+Requires=docker.service
+
+[Service]
+WorkingDirectory=/path_to_repository/MetsaDigi_Sense/path-assistant
+# ExecStartPre=/usr/bin/docker compose -f docker-compose.yaml build
+ExecStart=/usr/bin/docker compose -f docker-compose.yaml up
+ExecStop=/usr/bin/docker compose -f docker-compose.yaml down
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

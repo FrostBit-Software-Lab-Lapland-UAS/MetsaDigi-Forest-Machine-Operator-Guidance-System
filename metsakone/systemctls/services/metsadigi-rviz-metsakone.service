@@ -1,0 +1,16 @@
+[Unit]
+Description=RViz2 with metsakone config
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# ros2_config.bash puts RViz on CycloneDDS with the same config as the containers
+ExecStart=/bin/bash -lc 'source /path_to_repository/MetsaDigi_Sense/metsakone/systemctls/scripts/ros2_config.bash && rviz2 -d /path_to_repository/MetsaDigi_Sense/metsakone/ros2_ws/src/robot/rviz/metsakone.rviz'
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical-session.target

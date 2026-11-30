@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>data_analyzer</name>
+  <version>0.0.0</version>
+  <description>TODO: Package description</description>
+  <maintainer email="janaka.sohan@lapinamk.fi">sohan-lapinamk</maintainer>
+  <license>TODO: License declaration</license>
+
+  <depend>rclpy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2_ros_py</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <!-- g1_hud_node also needs bleak and Pillow >= 10.1 from pip (no rosdep keys); see metsakone/Dockerfile -->
+  <!-- tree_counter_node needs numpy, scipy and scikit-learn (forest density), and ultralytics
+       for YOLO when enable_yolo is true; all installed with pip in metsakone/Dockerfile -->
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

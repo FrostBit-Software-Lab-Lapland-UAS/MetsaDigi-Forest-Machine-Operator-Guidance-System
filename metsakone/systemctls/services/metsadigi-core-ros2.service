@@ -1,0 +1,17 @@
+[Unit]
+Description=core ros2 services for metsakone
+After=multi-user.target
+Requires=docker.service
+
+[Service]
+WorkingDirectory=/path_to_repository/MetsaDigi_Sense/metsakone
+# ExecStartPre=/usr/bin/docker compose -f docker-compose.yml build
+ExecStart=/usr/bin/docker compose -f docker-compose.yml up
+ExecStop=/usr/bin/docker compose -f docker-compose.yml down
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target
